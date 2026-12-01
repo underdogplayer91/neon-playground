@@ -1,0 +1,50 @@
+.checkout-layout.bcl-checkout-layout {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 740px;
+  gap: 18px;
+}
+
+.bcl-checkout-layout > .checkout-back {
+  justify-self: start;
+  margin: 0;
+}
+
+.bcl-checkout-layout > .order-review {
+  position: static;
+}
+
+.bcl-checkout-card .checkout-fields label {
+  font-size: .875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.bcl-payment-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 0;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.bcl-payment-options legend {
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.bcl-payment-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #ded6cc;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.bcl-checkout-status {
+  margin: 12px 0 0;
+  color: #245a42;
+  font-weight: 700;
+}

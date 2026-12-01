@@ -6,18 +6,19 @@ import { App } from "./App.jsx";
 import { CheckoutPage } from "./CheckoutPage.jsx";
 import { PaymentStatusPage } from "./PaymentStatusPage.jsx";
 import { initMetaPixel } from "./metaPixel.js";
+import { isBclPreview } from "./bclPreviewMode.js";
 import "./styles.css";
 import "./checkout.css";
 
 const isCheckout = window.location.pathname.replace(/\/$/, '') === '/checkout';
-const isPaymentStatus = window.location.pathname.replace(/\/$/, '') === '/payment-status';
+const isPaymentStatus = !isBclPreview && window.location.pathname.replace(/\/$/, '') === '/payment-status';
 
-initMetaPixel();
+if (!isBclPreview) initMetaPixel();
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {isPaymentStatus ? <PaymentStatusPage /> : isCheckout ? <CheckoutPage /> : <App />}
-    <Analytics />
-    <SpeedInsights />
+    {!isBclPreview && <Analytics />}
+    {!isBclPreview && <SpeedInsights />}
   </React.StrictMode>,
 );

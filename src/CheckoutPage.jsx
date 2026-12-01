@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { tokenizeNeonText, useFittedNeonText } from './neonText';
 import { trackMetaEventOnce } from './metaPixel';
 import { createDisplayReference } from './orderReference';
+import { BclCheckoutForm } from './BclCheckoutForm';
+import { isBclPreview } from './bclPreviewMode';
 
 const ORDER_KEY = 'yh-neon-checkout-order';
 const CUSTOMER_KEY = 'yh-neon-checkout-customer';
@@ -78,7 +80,7 @@ export function CheckoutPage() {
   const checkoutWordColors = new Map((order?.wordColors || []).map((item) => [item.wordIndex, item]));
   const checkoutFontSize = useFittedNeonText(orderNeonRef, checkoutText, order?.fontFamily || 'Manrope Variable', { maxSize: 82 });
   const voucherSecondsLeft = Math.max(0, Math.ceil((new Date(shippingVoucher?.expiresAt || 0).getTime() - voucherNow) / 1000));
-  const hasActiveShippingVoucher = Boolean(shippingVoucher?.claimSession && voucherSecondsLeft > 0);
+  const hasActiveShippingVoucher = !isBclPreview && Boolean(shippingVoucher?.claimSession && voucherSecondsLeft > 0);
 
   useEffect(() => {
     if (!order?.fontName || !order?.fontFamily) return undefined;
@@ -91,7 +93,7 @@ export function CheckoutPage() {
   }, [order]);
 
   useEffect(() => {
-    if (!order) return;
+    if (!order || isBclPreview) return;
     trackMetaEventOnce(`initiate-checkout:${order.reference}`, 'InitiateCheckout', {
       content_name: order.packageName,
       content_ids: [order.tier],
@@ -109,7 +111,7 @@ export function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (shippingVoucher?.claimSession) return undefined;
+    if (isBclPreview || shippingVoucher?.claimSession) return undefined;
     const timer = window.setTimeout(() => setShowShippingVoucher(true), 4000);
     return () => window.clearTimeout(timer);
   }, [shippingVoucher]);
@@ -200,12 +202,12 @@ export function CheckoutPage() {
 
   return <main className="checkout-page">
     <header className="checkout-header"><a className="checkout-brand" href="/">PAKAR LED &amp; NEON <i>BY YH</i></a><div><span>Checkout selamat</span><strong>Semak sebelum bayar</strong></div></header>
-    <div className="checkout-urgency" role="status" aria-label="Tempahan diproses mengikut giliran bayaran. Claim tawaran 10 minit untuk Free Shipping RM20 dan warranty 6 bulan.">
+    {!isBclPreview && <div className="checkout-urgency" role="status" aria-label="Tempahan diproses mengikut giliran bayaran. Claim tawaran 10 minit untuk Free Shipping RM20 dan warranty 6 bulan.">
       <div className="checkout-urgency-track" aria-hidden="true">
         <span>Tempahan diproses mengikut giliran bayaran <b>•</b> Claim dalam 10 minit: Free Shipping RM20 + Warranty 6 Bulan <b>•</b></span>
         <span>Tempahan diproses mengikut giliran bayaran <b>•</b> Claim dalam 10 minit: Free Shipping RM20 + Warranty 6 Bulan <b>•</b></span>
       </div>
-    </div>
+    </div>}
     <nav className="checkout-progress" aria-label="Kemajuan checkout">
       <a className="checkout-progress-step complete" href="/#playground"><span>✓</span><strong>Configurator</strong></a>
       <div className="checkout-progress-step active" aria-current="step"><span>2</span><strong>Pengesahan</strong></div>
@@ -237,8 +239,9 @@ export function CheckoutPage() {
         </>}
       </section>
     </div>}
-    <div className="checkout-layout">
-      <form className="checkout-form checkout-card" onSubmit={submitOrder}>
+    <div className={`checkout-layout${isBclPreview ? ' bcl-checkout-layout' : ''}`}>
+      {isBclPreview && <a className="checkout-back checkout-back-prominent" href="/#playground">Kembali ke configurator</a>}
+      {!isBclPreview && <form className="checkout-form checkout-card" onSubmit={submitOrder}>
         <a className="checkout-back checkout-back-prominent" href="/#playground">← Kembali ke configurator</a>
         <p className="checkout-kicker">Langkah 2 daripada 3</p>
         <h1>Sahkan tempahan</h1>
@@ -265,7 +268,7 @@ export function CheckoutPage() {
         </button>
         <p className="checkout-payment-note">Langkah seterusnya: pilih FPX atau QR Pay di halaman pembayaran.</p>
         <p className="checkout-privacy">Maklumat anda digunakan untuk urusan tempahan dan penghantaran sahaja.</p>
-      </form>
+      </form>}
 
       <aside className="order-review">
         <p className="checkout-kicker">Ringkasan pesanan</p>
@@ -291,9 +294,10 @@ export function CheckoutPage() {
           <div className="shipping-summary"><dt>Penghantaran</dt><dd>{hasActiveShippingVoucher ? <><s>RM20</s><strong>PERCUMA</strong><small>Voucher tamat dalam {formatCountdown(voucherSecondsLeft)}</small></> : <>RM20<small>Dibayar apabila barang dihantar</small></>}</dd></div>
           <div className="warranty-summary"><dt>Warranty</dt><dd>{hasActiveShippingVoucher ? <><s>3 bulan</s><strong>6 BULAN</strong><small>Dengan voucher aktif</small></> : <>3 bulan<small>Warranty standard</small></>}</dd></div>
         </dl>
-        <div className="order-total"><span>{order.tier === 'custom' ? 'Deposit dibayar sekarang' : 'Total'}</span><div className="order-total-price"><strong>RM{order.price}</strong><small>QR PAY disediakan di halaman sebelah</small></div></div>
+        <div className="order-total"><span>{order.tier === 'custom' ? 'Deposit dibayar sekarang' : 'Total'}</span><div className="order-total-price"><strong>RM{order.price}</strong>{!isBclPreview && <small>QR PAY disediakan di halaman sebelah</small>}</div></div>
         {order.estimatedPrice && <p className="estimate-note">*Anggaran berdasarkan jumlah huruf. Deposit RM100 ialah tanda komitmen tempahan. Kami akan menghubungi anda melalui WhatsApp dan deposit ditolak daripada harga akhir.</p>}
       </aside>
+      {isBclPreview && <BclCheckoutForm order={order} />}
     </div>
     <section className="checkout-proof" aria-label="Slideshow hasil neon sebenar">
       <div className="checkout-proof-copy"><p className="checkout-kicker">Hasil sebenar pelanggan</p><strong>Direka, disahkan dan dihasilkan oleh kami.</strong></div>

@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm exec -- vite build --mode bcl-preview",
   "outputDirectory": "dist/client",
-  "crons": [
+  "headers": [
     {
-      "path": "/api/pending-order-followups",
-      "schedule": "*/10 * * * *"
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ],
   "rewrites": [
